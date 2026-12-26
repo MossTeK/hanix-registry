@@ -5,7 +5,7 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-24.11";
     hanix.url = "github:SWFL-Electronics/hanix/main";
     hanix.inputs.nixpkgs.follows = "nixpkgs";
-    portal.url = "github:SWFL-Electronics/hanix-portal/main";
+    portal.url = "github:SWFL-Electronics/hanix-portal/a4bee2cf6096368263e2210c611ea296b3aedcee";
     portal.inputs.nixpkgs.follows = "nixpkgs";
     resume.url = "github:SWFL-Electronics/hanix-resume/main";
     resume.inputs.nixpkgs.follows = "nixpkgs";
