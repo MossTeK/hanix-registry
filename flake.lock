@@ -44,6 +44,31 @@
         "type": "github"
       }
     },
+    "bun2nix_2": {
+      "inputs": {
+        "flake-parts": "flake-parts_2",
+        "nixpkgs": [
+          "portalStage",
+          "nixpkgs"
+        ],
+        "systems": "systems_2",
+        "treefmt-nix": "treefmt-nix_2"
+      },
+      "locked": {
+        "lastModified": 1784665499,
+        "narHash": "sha256-9BMxlTxCCDAeoNLtb1a/st7udtTIJep+wpUzquA29VU=",
+        "owner": "nix-community",
+        "repo": "bun2nix",
+        "rev": "0f2a1f0b6f42cebe3b149bf62d38754c5e0e9729",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "ref": "2.1.2",
+        "repo": "bun2nix",
+        "type": "github"
+      }
+    },
     "cloudflared": {
       "inputs": {
         "nixpkgs": [
@@ -69,6 +94,28 @@
       "inputs": {
         "nixpkgs-lib": [
           "portal",
+          "bun2nix",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1782949081,
+        "narHash": "sha256-vp6Y/Grm98ESt6ceOkWiHWyZRDV3J1RID4w+6NWK9yA=",
+        "owner": "hercules-ci",
+        "repo": "flake-parts",
+        "rev": "17c9d6cdfc60c64f4ee8d306f9bc0b4ccb51481e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "hercules-ci",
+        "repo": "flake-parts",
+        "type": "github"
+      }
+    },
+    "flake-parts_2": {
+      "inputs": {
+        "nixpkgs-lib": [
+          "portalStage",
           "bun2nix",
           "nixpkgs"
         ]
@@ -193,6 +240,22 @@
     },
     "nixpkgs_5": {
       "locked": {
+        "lastModified": 1796541329,
+        "narHash": "sha256-MUOpxIfAgUwK21CCfOOVW5fUuVQZp0NF0aIqd5iCPYA=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "f13cc2263db2091fb4650f8029eb334455cbde33",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "f13cc2263db2091fb4650f8029eb334455cbde33",
+        "type": "github"
+      }
+    },
+    "nixpkgs_6": {
+      "locked": {
         "lastModified": 1797460341,
         "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
         "owner": "NixOS",
@@ -234,16 +297,36 @@
         "nixpkgs": "nixpkgs_4"
       },
       "locked": {
-        "lastModified": 1798352392,
-        "narHash": "sha256-R2HfqjSvvlrtATTB2iZSoV8/mwyiBUgEMt4iuRLrwic=",
+        "lastModified": 1798348505,
+        "narHash": "sha256-Ie97lBi/P8WDhtH9mM+HWfjqq1RAMWhuk8tbvd2bRsY=",
         "owner": "SWFL-Electronics",
         "repo": "hanix-portal",
-        "rev": "5d8129a732f3b87b26223a90fee49f1658cdf2db",
+        "rev": "959f4511b8970ab8845f8008f8bd36aa6a3c8699",
         "type": "github"
       },
       "original": {
         "owner": "SWFL-Electronics",
-        "ref": "5d8129a",
+        "ref": "959f451",
+        "repo": "hanix-portal",
+        "type": "github"
+      }
+    },
+    "portalStage": {
+      "inputs": {
+        "bun2nix": "bun2nix_2",
+        "nixpkgs": "nixpkgs_5"
+      },
+      "locked": {
+        "lastModified": 1798352624,
+        "narHash": "sha256-3WUiyqeAfVMj3uYOzfbwfa8wfFqolESxXdlb2IqTzzc=",
+        "owner": "SWFL-Electronics",
+        "repo": "hanix-portal",
+        "rev": "a621a76f0fd26226f7cf58d502a14f42f86789a0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "SWFL-Electronics",
+        "ref": "a621a76",
         "repo": "hanix-portal",
         "type": "github"
       }
@@ -320,6 +403,7 @@
         "nixpkgs": "nixpkgs_3",
         "outline": "outline",
         "portal": "portal",
+        "portalStage": "portalStage",
         "postgresql": "postgresql",
         "pxe": "pxe",
         "resume": "resume",
@@ -327,6 +411,21 @@
       }
     },
     "systems": {
+      "locked": {
+        "lastModified": 1776166891,
+        "narHash": "sha256-bI8yrEGjrohR5hkQox7UrxDH7XqrYMwI8SL/LrJ1+S8=",
+        "owner": "nix-systems",
+        "repo": "triplet",
+        "rev": "6de7bc09397911ce03636afbcf6118745ab2cda0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-systems",
+        "repo": "triplet",
+        "type": "github"
+      }
+    },
+    "systems_2": {
       "locked": {
         "lastModified": 1776166891,
         "narHash": "sha256-bI8yrEGjrohR5hkQox7UrxDH7XqrYMwI8SL/LrJ1+S8=",
@@ -363,9 +462,31 @@
         "type": "github"
       }
     },
+    "treefmt-nix_2": {
+      "inputs": {
+        "nixpkgs": [
+          "portalStage",
+          "bun2nix",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1784369104,
+        "narHash": "sha256-47cxbcZODibHv3rELFQ9vZly0vUNkND/atn/U7HLeb0=",
+        "owner": "numtide",
+        "repo": "treefmt-nix",
+        "rev": "df3c0640565d04a0261253cdd89fce78ec50168a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "numtide",
+        "repo": "treefmt-nix",
+        "type": "github"
+      }
+    },
     "vaultwarden": {
       "inputs": {
-        "nixpkgs": "nixpkgs_5"
+        "nixpkgs": "nixpkgs_6"
       },
       "locked": {
         "lastModified": 1798206382,

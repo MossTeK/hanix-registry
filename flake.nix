@@ -5,7 +5,8 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-24.11";
     hanix.url = "github:SWFL-Electronics/hanix/main";
     hanix.inputs.nixpkgs.follows = "nixpkgs";
-    portal.url = "github:SWFL-Electronics/hanix-portal/5d8129a";
+    portal.url = "github:SWFL-Electronics/hanix-portal/959f451";
+    portalStage.url = "github:SWFL-Electronics/hanix-portal/a621a76";
     resume.url = "github:SWFL-Electronics/hanix-resume/main";
     resume.inputs.nixpkgs.follows = "nixpkgs";
     outline.url = "github:SWFL-Electronics/hanix-outline/main";
@@ -21,12 +22,12 @@
     pxe.inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  outputs = { self, nixpkgs, hanix, portal, resume, outline, postgresql, forgejo, vaultwarden, authentik, cloudflared, pxe, ... }:
+  outputs = { self, nixpkgs, hanix, portal, portalStage, resume, outline, postgresql, forgejo, vaultwarden, authentik, cloudflared, pxe, ... }:
     let
       systems = [ "x86_64-linux" "aarch64-linux" ];
       catalog = {
         hanix-portal = portal.hanixApps.hanix-portal;
-        hanix-portal-stage = portal.hanixApps.hanix-portal-stage;
+        hanix-portal-stage = portalStage.hanixApps.hanix-portal-stage;
         resume = resume.hanixApps.resume;
         outline = outline.hanixApps.outline;
         postgresql = postgresql.hanixApps.postgresql;
@@ -342,12 +343,15 @@
             test "${toString (builtins.elem "hanix-portal-db-password:/run/secrets/portal-database-password" portalSystem.config.systemd.services.hanix-portal.serviceConfig.LoadCredential)}" = 1
             test "${portalSystem.config.systemd.services.hanix-portal.serviceConfig.KillSignal}" = SIGTERM
             test "${portalSystem.config.systemd.services.hanix-portal.serviceConfig.TimeoutStopSec}" = 30s
-            test "${portalStageSystem.config.systemd.services.hanix-portal-stage.serviceConfig.ExecStart}" = "${portal.hanixApps.hanix-portal-stage.package}/bin/hanix-portal"
+            test "${portalStageSystem.config.systemd.services.hanix-portal-stage.serviceConfig.ExecStart}" = "${portalStage.hanixApps.hanix-portal-stage.package}/bin/hanix-portal"
             test "${toString (builtins.elem "HANIX_PORTAL_DATABASE_NAME=hanix_portal_stage" portalStageSystem.config.systemd.services.hanix-portal-stage.serviceConfig.Environment)}" = 1
             test "${toString (builtins.elem "hanix-bootstrap-password:/run/secrets/portal-bootstrap-password" portalStageSystem.config.systemd.services.hanix-portal-stage.serviceConfig.LoadCredential)}" = 1
             test "${portalStageManifest.web.domain}" = portal-stage4.mossmsp.com
             test "${toString portalStageManifest.port}" = 8090
+            test "${portalManifest.version}" = 1.0.0-alpha.1
+            test "${portalStageManifest.version}" = 1.0.0-alpha.3
             test "${portalManifest.sourceRevision}" = "${portal.rev or (portal.dirtyRev or "uncommitted")}"
+            test "${portalStageManifest.sourceRevision}" = "${portalStage.rev or (portalStage.dirtyRev or "uncommitted")}"
             test "${portalManifest.icon}" = /favicon.svg
             test "${toString portalManifest.port}" = 8080
             test "${portalManifest.readinessPath}" = /health
