@@ -81,8 +81,10 @@
             web = settings.web;
             sso = settings.sso;
           } // (if app ? sourceRevision then {
-            inherit (app) title description icon sourceRevision;
-          } else { }) // (if settings.readinessHost == "127.0.0.1" then { } else {
+            inherit (app) title description sourceRevision;
+          } // (if app ? icon then {
+            inherit (app) icon;
+          } else { }) else { }) // (if settings.readinessHost == "127.0.0.1" then { } else {
             readinessHost = settings.readinessHost;
           });
         in spec // {
