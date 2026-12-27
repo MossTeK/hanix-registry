@@ -234,16 +234,16 @@
         "nixpkgs": "nixpkgs_4"
       },
       "locked": {
-        "lastModified": 1798379928,
-        "narHash": "sha256-72/YNg/LiSZU0xbsIeJWEt7LJW3sJ+yDziuyOVgxxcU=",
+        "lastModified": 1798384475,
+        "narHash": "sha256-jWQtMKzt+Gz60pd7cw6VQy/CnXJOTBarFEWDRyBztXE=",
         "owner": "SWFL-Electronics",
         "repo": "hanix-portal",
-        "rev": "5ec0e612015de3f997f776c088bbb5d1c38e591c",
+        "rev": "e5b0a4ffa5430cfa20dfaf39578ea1540479d305",
         "type": "github"
       },
       "original": {
         "owner": "SWFL-Electronics",
-        "ref": "5ec0e61",
+        "ref": "e5b0a4f",
         "repo": "hanix-portal",
         "type": "github"
       }
