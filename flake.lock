@@ -177,6 +177,22 @@
     },
     "nixpkgs_4": {
       "locked": {
+        "lastModified": 1796541329,
+        "narHash": "sha256-MUOpxIfAgUwK21CCfOOVW5fUuVQZp0NF0aIqd5iCPYA=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "f13cc2263db2091fb4650f8029eb334455cbde33",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "f13cc2263db2091fb4650f8029eb334455cbde33",
+        "type": "github"
+      }
+    },
+    "nixpkgs_5": {
+      "locked": {
         "lastModified": 1797460341,
         "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
         "owner": "NixOS",
@@ -215,21 +231,19 @@
     "portal": {
       "inputs": {
         "bun2nix": "bun2nix",
-        "nixpkgs": [
-          "nixpkgs"
-        ]
+        "nixpkgs": "nixpkgs_4"
       },
       "locked": {
-        "lastModified": 1798348505,
-        "narHash": "sha256-Ie97lBi/P8WDhtH9mM+HWfjqq1RAMWhuk8tbvd2bRsY=",
+        "lastModified": 1798352392,
+        "narHash": "sha256-R2HfqjSvvlrtATTB2iZSoV8/mwyiBUgEMt4iuRLrwic=",
         "owner": "SWFL-Electronics",
         "repo": "hanix-portal",
-        "rev": "959f4511b8970ab8845f8008f8bd36aa6a3c8699",
+        "rev": "5d8129a732f3b87b26223a90fee49f1658cdf2db",
         "type": "github"
       },
       "original": {
         "owner": "SWFL-Electronics",
-        "ref": "959f451",
+        "ref": "5d8129a",
         "repo": "hanix-portal",
         "type": "github"
       }
@@ -351,7 +365,7 @@
     },
     "vaultwarden": {
       "inputs": {
-        "nixpkgs": "nixpkgs_4"
+        "nixpkgs": "nixpkgs_5"
       },
       "locked": {
         "lastModified": 1798206382,
