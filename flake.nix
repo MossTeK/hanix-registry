@@ -5,7 +5,7 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-24.11";
     hanix.url = "github:SWFL-Electronics/hanix/main";
     hanix.inputs.nixpkgs.follows = "nixpkgs";
-    portal.url = "github:SWFL-Electronics/hanix-portal/a4bee2cf6096368263e2210c611ea296b3aedcee";
+    portal.url = "github:SWFL-Electronics/hanix-portal/959f451";
     portal.inputs.nixpkgs.follows = "nixpkgs";
     resume.url = "github:SWFL-Electronics/hanix-resume/main";
     resume.inputs.nixpkgs.follows = "nixpkgs";
@@ -51,6 +51,12 @@
           builtins.isString app.readinessPath
           && builtins.substring 0 1 app.readinessPath == "/"
         ))
+        && (name != "hanix-portal" || (
+          app.sourceRevision == (portal.rev or (portal.dirtyRev or "uncommitted"))
+          && app.title == "HaNix Portal"
+          && app.description != ""
+          && app.icon == "/favicon.svg"
+        ))
         && app.systems != [ ];
       catalogValid = builtins.all (entry: validApp entry.name entry.value)
         (builtins.attrValues (builtins.mapAttrs (name: value: { inherit name value; }) catalog))
@@ -70,7 +76,9 @@
             capabilities = app.capabilities;
             web = settings.web;
             sso = settings.sso;
-          } // (if settings.readinessHost == "127.0.0.1" then { } else {
+          } // (if app ? sourceRevision then {
+            inherit (app) title description icon sourceRevision;
+          } else { }) // (if settings.readinessHost == "127.0.0.1" then { } else {
             readinessHost = settings.readinessHost;
           });
         in spec // {
@@ -145,7 +153,10 @@
         system = "x86_64-linux";
         modules = [ self.nixosModules.default {
           system.stateVersion = "24.11";
-          services.hanix.hanixapp.hanix-portal.enabled = true;
+          services.hanix.hanixapp.hanix-portal = {
+            enabled = true;
+            databasePasswordFile = "/run/secrets/portal-database-password";
+          };
         } ];
       };
       resumeSystem = nixpkgs.lib.nixosSystem {
@@ -225,6 +236,7 @@
         };
       checks = nixpkgs.lib.genAttrs systems (system:
         let pkgs = import nixpkgs { inherit system; };
+            portalManifest = builtins.fromJSON (builtins.unsafeDiscardStringContext portalSystem.config.environment.etc."hanix/apps/hanix-portal.json".text);
         in {
           catalog = pkgs.runCommand "hanix-registry-catalog" { } ''
             test "${toString (builtins.length (builtins.attrNames catalog))}" -ge 1
@@ -306,6 +318,14 @@
             test "${toString (builtins.length portalSystem.config.systemd.services.hanix-portal.wantedBy)}" = 0
             test "${toString (portalSystem.config.users.users.hanix-portal.uid == 992)}" = 1
             test "${toString (portalSystem.config.users.groups.hanix-portal.gid == 992)}" = 1
+            test "${toString (builtins.elem "hanix-portal-db-password:/run/secrets/portal-database-password" portalSystem.config.systemd.services.hanix-portal.serviceConfig.LoadCredential)}" = 1
+            test "${portalSystem.config.systemd.services.hanix-portal.serviceConfig.KillSignal}" = SIGTERM
+            test "${portalSystem.config.systemd.services.hanix-portal.serviceConfig.TimeoutStopSec}" = 30s
+            test "${portalManifest.sourceRevision}" = "${portal.rev or (portal.dirtyRev or "uncommitted")}"
+            test "${portalManifest.icon}" = /favicon.svg
+            test "${toString portalManifest.port}" = 8080
+            test "${portalManifest.readinessPath}" = /health
+            test "${toString portalManifest.capabilities.vip}" = 1
             test "${toString (builtins.length resumeSystem.config.systemd.services.resume.wantedBy)}" = 0
             test "${toString (builtins.length cloudflaredSystem.config.systemd.services.cloudflared.wantedBy)}" = 0
             test "${toString (builtins.elem "tunnel-token:/run/secrets/cloudflare-tunnel-token" cloudflaredSystem.config.systemd.services.cloudflared.serviceConfig.LoadCredential)}" = 1
