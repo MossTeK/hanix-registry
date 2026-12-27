@@ -6,18 +6,18 @@
     hanix.url = "github:SWFL-Electronics/hanix/main";
     hanix.inputs.nixpkgs.follows = "nixpkgs";
     portal.url = "github:SWFL-Electronics/hanix-portal/5ec0e61";
-    resume.url = "github:SWFL-Electronics/hanix-resume/main";
+    resume.url = "github:SWFL-Electronics/hanix-resume/01bd507";
     resume.inputs.nixpkgs.follows = "nixpkgs";
-    outline.url = "github:SWFL-Electronics/hanix-outline/main";
+    outline.url = "github:SWFL-Electronics/hanix-outline/704a162";
     outline.inputs.nixpkgs.follows = "nixpkgs";
     postgresql.url = "github:SWFL-Electronics/hanix-postgresql/main";
     postgresql.inputs.nixpkgs.follows = "nixpkgs";
-    forgejo.url = "github:SWFL-Electronics/hanix-forgejo/main";
-    vaultwarden.url = "github:SWFL-Electronics/hanix-vaultwarden/main";
-    authentik.url = "github:SWFL-Electronics/hanix-authentik/82da005";
+    forgejo.url = "github:SWFL-Electronics/hanix-forgejo/4e65ca5";
+    vaultwarden.url = "github:SWFL-Electronics/hanix-vaultwarden/d198f26";
+    authentik.url = "github:SWFL-Electronics/hanix-authentik/2250a84";
     cloudflared.url = "github:SWFL-Electronics/hanix-cloudflared/main";
     cloudflared.inputs.nixpkgs.follows = "nixpkgs";
-    pxe.url = "github:SWFL-Electronics/hanix-pxe/main";
+    pxe.url = "github:SWFL-Electronics/hanix-pxe/60f5c03";
     pxe.inputs.nixpkgs.follows = "nixpkgs";
   };
 
@@ -45,6 +45,11 @@
         && app.module != null
         && app.package != null
         && app.mainUnit != ""
+        && (if app.capabilities.web == true then
+          app ? title && builtins.isString app.title && app.title != ""
+          && app ? description && builtins.isString app.description && app.description != ""
+          && app ? sourceRevision && builtins.isString app.sourceRevision && app.sourceRevision != ""
+        else true)
         && builtins.elem app.mainUnit app.units
         && (app.readiness != "http" || (
           builtins.isString app.readinessPath
