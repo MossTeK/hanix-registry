@@ -5,8 +5,7 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-24.11";
     hanix.url = "github:SWFL-Electronics/hanix/main";
     hanix.inputs.nixpkgs.follows = "nixpkgs";
-    portal.url = "github:SWFL-Electronics/hanix-portal/959f451";
-    portalStage.url = "github:SWFL-Electronics/hanix-portal/a621a76";
+    portal.url = "github:SWFL-Electronics/hanix-portal/a621a76";
     resume.url = "github:SWFL-Electronics/hanix-resume/main";
     resume.inputs.nixpkgs.follows = "nixpkgs";
     outline.url = "github:SWFL-Electronics/hanix-outline/main";
@@ -22,12 +21,11 @@
     pxe.inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  outputs = { self, nixpkgs, hanix, portal, portalStage, resume, outline, postgresql, forgejo, vaultwarden, authentik, cloudflared, pxe, ... }:
+  outputs = { self, nixpkgs, hanix, portal, resume, outline, postgresql, forgejo, vaultwarden, authentik, cloudflared, pxe, ... }:
     let
       systems = [ "x86_64-linux" "aarch64-linux" ];
       catalog = {
         hanix-portal = portal.hanixApps.hanix-portal;
-        hanix-portal-stage = portalStage.hanixApps.hanix-portal-stage;
         resume = resume.hanixApps.resume;
         outline = outline.hanixApps.outline;
         postgresql = postgresql.hanixApps.postgresql;
@@ -160,26 +158,6 @@
           };
         } ];
       };
-      portalStageSystem = nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
-        modules = [ self.nixosModules.default {
-          system.stateVersion = "24.11";
-          services.hanix.hanixapp.hanix-portal-stage = {
-            enabled = true;
-            placement.nodes = [ "node2" "node3" ];
-            port = 8090;
-            databaseHost = "192.168.2.206";
-            databaseName = "hanix_portal_stage";
-            databaseUser = "hanix_portal";
-            databasePasswordFile = "/run/secrets/portal-database-password";
-            bootstrap = true;
-            bootstrapPasswordFile = "/run/secrets/portal-bootstrap-password";
-            oidcSecretFile = null;
-            publicOrigin = "https://portal-stage4.mossmsp.com";
-            web = { enable = true; domain = "portal-stage4.mossmsp.com"; serveVip = true; };
-          };
-        } ];
-      };
       resumeSystem = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
         modules = [ self.nixosModules.default {
@@ -258,7 +236,6 @@
       checks = nixpkgs.lib.genAttrs systems (system:
         let pkgs = import nixpkgs { inherit system; };
             portalManifest = builtins.fromJSON (builtins.unsafeDiscardStringContext portalSystem.config.environment.etc."hanix/apps/hanix-portal.json".text);
-            portalStageManifest = builtins.fromJSON (builtins.unsafeDiscardStringContext portalStageSystem.config.environment.etc."hanix/apps/hanix-portal-stage.json".text);
         in {
           catalog = pkgs.runCommand "hanix-registry-catalog" { } ''
             test "${toString (builtins.length (builtins.attrNames catalog))}" -ge 1
@@ -343,15 +320,8 @@
             test "${toString (builtins.elem "hanix-portal-db-password:/run/secrets/portal-database-password" portalSystem.config.systemd.services.hanix-portal.serviceConfig.LoadCredential)}" = 1
             test "${portalSystem.config.systemd.services.hanix-portal.serviceConfig.KillSignal}" = SIGTERM
             test "${portalSystem.config.systemd.services.hanix-portal.serviceConfig.TimeoutStopSec}" = 30s
-            test "${portalStageSystem.config.systemd.services.hanix-portal-stage.serviceConfig.ExecStart}" = "${portalStage.hanixApps.hanix-portal-stage.package}/bin/hanix-portal"
-            test "${toString (builtins.elem "HANIX_PORTAL_DATABASE_NAME=hanix_portal_stage" portalStageSystem.config.systemd.services.hanix-portal-stage.serviceConfig.Environment)}" = 1
-            test "${toString (builtins.elem "hanix-bootstrap-password:/run/secrets/portal-bootstrap-password" portalStageSystem.config.systemd.services.hanix-portal-stage.serviceConfig.LoadCredential)}" = 1
-            test "${portalStageManifest.web.domain}" = portal-stage4.mossmsp.com
-            test "${toString portalStageManifest.port}" = 8090
-            test "${portalManifest.version}" = 1.0.0-alpha.1
-            test "${portalStageManifest.version}" = 1.0.0-alpha.3
+            test "${portalManifest.version}" = 1.0.0-alpha.3
             test "${portalManifest.sourceRevision}" = "${portal.rev or (portal.dirtyRev or "uncommitted")}"
-            test "${portalStageManifest.sourceRevision}" = "${portalStage.rev or (portalStage.dirtyRev or "uncommitted")}"
             test "${portalManifest.icon}" = /favicon.svg
             test "${toString portalManifest.port}" = 8080
             test "${portalManifest.readinessPath}" = /health
