@@ -5,20 +5,19 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-24.11";
     hanix.url = "github:SWFL-Electronics/hanix/main";
     hanix.inputs.nixpkgs.follows = "nixpkgs";
-    portal.url = "github:SWFL-Electronics/hanix-portal/959f451";
-    portal.inputs.nixpkgs.follows = "nixpkgs";
-    resume.url = "github:SWFL-Electronics/hanix-resume/main";
+    portal.url = "github:SWFL-Electronics/hanix-portal/c7997a1";
+    resume.url = "github:SWFL-Electronics/hanix-resume/01bd507";
     resume.inputs.nixpkgs.follows = "nixpkgs";
-    outline.url = "github:SWFL-Electronics/hanix-outline/main";
+    outline.url = "github:SWFL-Electronics/hanix-outline/704a162";
     outline.inputs.nixpkgs.follows = "nixpkgs";
     postgresql.url = "github:SWFL-Electronics/hanix-postgresql/main";
     postgresql.inputs.nixpkgs.follows = "nixpkgs";
-    forgejo.url = "github:SWFL-Electronics/hanix-forgejo/main";
-    vaultwarden.url = "github:SWFL-Electronics/hanix-vaultwarden/main";
-    authentik.url = "github:SWFL-Electronics/hanix-authentik/82da005";
+    forgejo.url = "github:SWFL-Electronics/hanix-forgejo/4e65ca5";
+    vaultwarden.url = "github:SWFL-Electronics/hanix-vaultwarden/d198f26";
+    authentik.url = "github:SWFL-Electronics/hanix-authentik/2250a84";
     cloudflared.url = "github:SWFL-Electronics/hanix-cloudflared/main";
     cloudflared.inputs.nixpkgs.follows = "nixpkgs";
-    pxe.url = "github:SWFL-Electronics/hanix-pxe/main";
+    pxe.url = "github:SWFL-Electronics/hanix-pxe/60f5c03";
     pxe.inputs.nixpkgs.follows = "nixpkgs";
   };
 
@@ -46,6 +45,11 @@
         && app.module != null
         && app.package != null
         && app.mainUnit != ""
+        && (if app.capabilities.web == true then
+          app ? title && builtins.isString app.title && app.title != ""
+          && app ? description && builtins.isString app.description && app.description != ""
+          && app ? sourceRevision && builtins.isString app.sourceRevision && app.sourceRevision != ""
+        else true)
         && builtins.elem app.mainUnit app.units
         && (app.readiness != "http" || (
           builtins.isString app.readinessPath
@@ -77,8 +81,10 @@
             web = settings.web;
             sso = settings.sso;
           } // (if app ? sourceRevision then {
-            inherit (app) title description icon sourceRevision;
-          } else { }) // (if settings.readinessHost == "127.0.0.1" then { } else {
+            inherit (app) title description sourceRevision;
+          } // (if app ? icon then {
+            inherit (app) icon;
+          } else { }) else { }) // (if settings.readinessHost == "127.0.0.1" then { } else {
             readinessHost = settings.readinessHost;
           });
         in spec // {
@@ -321,6 +327,7 @@
             test "${toString (builtins.elem "hanix-portal-db-password:/run/secrets/portal-database-password" portalSystem.config.systemd.services.hanix-portal.serviceConfig.LoadCredential)}" = 1
             test "${portalSystem.config.systemd.services.hanix-portal.serviceConfig.KillSignal}" = SIGTERM
             test "${portalSystem.config.systemd.services.hanix-portal.serviceConfig.TimeoutStopSec}" = 30s
+            test "${portalManifest.version}" = ${portal.hanixApps.hanix-portal.version}
             test "${portalManifest.sourceRevision}" = "${portal.rev or (portal.dirtyRev or "uncommitted")}"
             test "${portalManifest.icon}" = /favicon.svg
             test "${toString portalManifest.port}" = 8080
