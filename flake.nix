@@ -327,7 +327,7 @@
             test "${toString (builtins.elem "hanix-portal-db-password:/run/secrets/portal-database-password" portalSystem.config.systemd.services.hanix-portal.serviceConfig.LoadCredential)}" = 1
             test "${portalSystem.config.systemd.services.hanix-portal.serviceConfig.KillSignal}" = SIGTERM
             test "${portalSystem.config.systemd.services.hanix-portal.serviceConfig.TimeoutStopSec}" = 30s
-            test "${portalManifest.version}" = 1.0.0-alpha.5
+            test "${portalManifest.version}" = ${portal.hanixApps.hanix-portal.version}
             test "${portalManifest.sourceRevision}" = "${portal.rev or (portal.dirtyRev or "uncommitted")}"
             test "${portalManifest.icon}" = /favicon.svg
             test "${toString portalManifest.port}" = 8080
