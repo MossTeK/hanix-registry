@@ -36,6 +36,7 @@
         pxe = pxe.hanixApps.pxe;
       };
       appIds = map (app: app.appId) (builtins.attrValues catalog);
+      portalEmbeddableApps = [ "forgejo" "resume" ];
       validApp = name: app:
         builtins.match "[a-z][a-z0-9-]*" name != null
         && app.schemaVersion == 1
@@ -77,6 +78,9 @@
             storageRequired = settings.storageRequired;
             capabilities = app.capabilities;
             web = settings.web;
+            portal = {
+              embeddable = builtins.elem app.instanceId portalEmbeddableApps;
+            };
             sso = settings.sso;
           } // {
             inherit (app) title description sourceRevision icon lightIcon;
@@ -337,6 +341,11 @@
             test "${toString portalManifest.port}" = 8080
             test "${portalManifest.readinessPath}" = /health
             test "${toString portalManifest.capabilities.vip}" = 1
+            test "${toString (builtins.fromJSON (builtins.unsafeDiscardStringContext forgejoSystem.config.environment.etc."hanix/apps/forgejo.json".text)).portal.embeddable}" = 1
+            test "${toString (builtins.fromJSON (builtins.unsafeDiscardStringContext resumeSystem.config.environment.etc."hanix/apps/resume.json".text)).portal.embeddable}" = 1
+            test "${toString (builtins.fromJSON (builtins.unsafeDiscardStringContext vaultwardenSystem.config.environment.etc."hanix/apps/vaultwarden.json".text)).portal.embeddable}" = 0
+            test "${toString (builtins.fromJSON (builtins.unsafeDiscardStringContext outlineSystem.config.environment.etc."hanix/apps/outline.json".text)).portal.embeddable}" = 0
+            test "${toString (builtins.fromJSON (builtins.unsafeDiscardStringContext authentikSystem.config.environment.etc."hanix/apps/authentik.json".text)).portal.embeddable}" = 0
             test "${toString (builtins.length resumeSystem.config.systemd.services.resume.wantedBy)}" = 0
             test "${toString (builtins.length cloudflaredSystem.config.systemd.services.cloudflared.wantedBy)}" = 0
             test "${toString (builtins.elem "tunnel-token:/run/secrets/cloudflare-tunnel-token" cloudflaredSystem.config.systemd.services.cloudflared.serviceConfig.LoadCredential)}" = 1
