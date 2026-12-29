@@ -3,7 +3,7 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-24.11";
-    hanix.url = "github:MossTeK/hanix/5eff740d068dd331f94ca13d44a8971e1bfefcf5";
+    hanix.url = "github:MossTeK/hanix/3cc7b711e331d38ac1d10cdec3bfa68acf36a97a";
     hanix.inputs.nixpkgs.follows = "nixpkgs";
     portal.url = "github:MossTeK/hanix-portal/05474199a88940da6c32c92c50c3eeeb485678e8";
     resume.url = "github:MossTeK/hanix-resume/a635a2642967bf643fc81ca1df9ad6b05d42a24a";
