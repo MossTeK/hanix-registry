@@ -3,7 +3,7 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-24.11";
-    hanix.url = "github:MossTeK/hanix/d37d898234d07153f0eb1f156ad1763cc449a8fa";
+    hanix.url = "github:MossTeK/hanix/5eff740d068dd331f94ca13d44a8971e1bfefcf5";
     hanix.inputs.nixpkgs.follows = "nixpkgs";
     portal.url = "github:MossTeK/hanix-portal/05474199a88940da6c32c92c50c3eeeb485678e8";
     resume.url = "github:MossTeK/hanix-resume/a635a2642967bf643fc81ca1df9ad6b05d42a24a";
@@ -36,7 +36,7 @@
         pxe = pxe.hanixApps.pxe;
       };
       appIds = map (app: app.appId) (builtins.attrValues catalog);
-      portalEmbeddableApps = [ "forgejo" "resume" ];
+      portalEmbeddableApps = [ "resume" ];
       validApp = name: app:
         builtins.match "[a-z][a-z0-9-]*" name != null
         && app.schemaVersion == 1
@@ -79,7 +79,8 @@
             capabilities = app.capabilities;
             web = settings.web;
             portal = {
-              embeddable = builtins.elem app.instanceId portalEmbeddableApps;
+              embeddable = builtins.elem app.instanceId portalEmbeddableApps
+                || settings.web.frameAncestors != [ ];
             };
             sso = settings.sso;
           } // {
@@ -112,7 +113,12 @@
             databaseHost = "192.0.2.10";
             databasePasswordFile = "/run/secrets/forgejo-postgresql";
             storage = [ "/srv/hanix/apps/forgejo" ];
-            web = { enable = true; domain = "git.example.com"; serveVip = true; };
+            web = {
+              enable = true;
+              domain = "git.example.com";
+              serveVip = true;
+              frameAncestors = [ "https://portal.example.com" ];
+            };
           };
         } ];
       };
@@ -341,11 +347,11 @@
             test "${toString portalManifest.port}" = 8080
             test "${portalManifest.readinessPath}" = /health
             test "${toString portalManifest.capabilities.vip}" = 1
-            test "${toString (builtins.fromJSON (builtins.unsafeDiscardStringContext forgejoSystem.config.environment.etc."hanix/apps/forgejo.json".text)).portal.embeddable}" = 1
-            test "${toString (builtins.fromJSON (builtins.unsafeDiscardStringContext resumeSystem.config.environment.etc."hanix/apps/resume.json".text)).portal.embeddable}" = 1
-            test "${toString (builtins.fromJSON (builtins.unsafeDiscardStringContext vaultwardenSystem.config.environment.etc."hanix/apps/vaultwarden.json".text)).portal.embeddable}" = 0
-            test "${toString (builtins.fromJSON (builtins.unsafeDiscardStringContext outlineSystem.config.environment.etc."hanix/apps/outline.json".text)).portal.embeddable}" = 0
-            test "${toString (builtins.fromJSON (builtins.unsafeDiscardStringContext authentikSystem.config.environment.etc."hanix/apps/authentik.json".text)).portal.embeddable}" = 0
+            test "${if (builtins.fromJSON (builtins.unsafeDiscardStringContext forgejoSystem.config.environment.etc."hanix/apps/forgejo.json".text)).portal.embeddable then "1" else "0"}" = 1
+            test "${if (builtins.fromJSON (builtins.unsafeDiscardStringContext resumeSystem.config.environment.etc."hanix/apps/resume.json".text)).portal.embeddable then "1" else "0"}" = 1
+            test "${if (builtins.fromJSON (builtins.unsafeDiscardStringContext vaultwardenSystem.config.environment.etc."hanix/apps/vaultwarden.json".text)).portal.embeddable then "1" else "0"}" = 0
+            test "${if (builtins.fromJSON (builtins.unsafeDiscardStringContext outlineSystem.config.environment.etc."hanix/apps/outline.json".text)).portal.embeddable then "1" else "0"}" = 0
+            test "${if (builtins.fromJSON (builtins.unsafeDiscardStringContext authentikSystem.config.environment.etc."hanix/apps/authentik.json".text)).portal.embeddable then "1" else "0"}" = 0
             test "${toString (builtins.length resumeSystem.config.systemd.services.resume.wantedBy)}" = 0
             test "${toString (builtins.length cloudflaredSystem.config.systemd.services.cloudflared.wantedBy)}" = 0
             test "${toString (builtins.elem "tunnel-token:/run/secrets/cloudflare-tunnel-token" cloudflaredSystem.config.systemd.services.cloudflared.serviceConfig.LoadCredential)}" = 1
