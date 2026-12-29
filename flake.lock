@@ -66,17 +66,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1798586762,
-        "narHash": "sha256-6AOCb6da049jCFogiwnWqGB5ZeEE01Qe3OH1ulVfWF0=",
+        "lastModified": 1798587585,
+        "narHash": "sha256-ZW7FeTnRSir+xMRaiWN4rQi2x5uHmRe2zOSg+9FCnHw=",
         "owner": "MossTeK",
         "repo": "hanix",
-        "rev": "5eff740d068dd331f94ca13d44a8971e1bfefcf5",
+        "rev": "3cc7b711e331d38ac1d10cdec3bfa68acf36a97a",
         "type": "github"
       },
       "original": {
         "owner": "MossTeK",
         "repo": "hanix",
-        "rev": "5eff740d068dd331f94ca13d44a8971e1bfefcf5",
+        "rev": "3cc7b711e331d38ac1d10cdec3bfa68acf36a97a",
         "type": "github"
       }
     },
