@@ -3,21 +3,21 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-24.11";
-    hanix.url = "github:SWFL-Electronics/hanix/d37d898234d07153f0eb1f156ad1763cc449a8fa";
+    hanix.url = "github:MossTeK/hanix/d37d898234d07153f0eb1f156ad1763cc449a8fa";
     hanix.inputs.nixpkgs.follows = "nixpkgs";
-    portal.url = "github:SWFL-Electronics/hanix-portal/c7ec2066981c3c793f9c862a371cef4c7ab5b521";
-    resume.url = "github:SWFL-Electronics/hanix-resume/01bd507";
+    portal.url = "github:MossTeK/hanix-portal/9b08d35d860961eb991c4112e7f87aeb5b45984b";
+    resume.url = "github:MossTeK/hanix-resume/a635a2642967bf643fc81ca1df9ad6b05d42a24a";
     resume.inputs.nixpkgs.follows = "nixpkgs";
-    outline.url = "github:SWFL-Electronics/hanix-outline/704a162";
+    outline.url = "github:MossTeK/hanix-outline/11c1e0cb6ad7974a2243d59a8d324ea6350bf1e8";
     outline.inputs.nixpkgs.follows = "nixpkgs";
-    postgresql.url = "github:SWFL-Electronics/hanix-postgresql/main";
+    postgresql.url = "github:MossTeK/hanix-postgresql/0d4a6b7cab7f8af211745e066698bf21fbc66c52";
     postgresql.inputs.nixpkgs.follows = "nixpkgs";
-    forgejo.url = "github:SWFL-Electronics/hanix-forgejo/4e65ca5";
-    vaultwarden.url = "github:SWFL-Electronics/hanix-vaultwarden/d198f26";
-    authentik.url = "github:SWFL-Electronics/hanix-authentik/2250a84";
-    cloudflared.url = "github:SWFL-Electronics/hanix-cloudflared/main";
+    forgejo.url = "github:MossTeK/hanix-forgejo/85af6dffee4665ec7b638cbcd27b99643071d59b";
+    vaultwarden.url = "github:MossTeK/hanix-vaultwarden/1feb73894d1ffaf8469c7b73e07b150adcd4ffb7";
+    authentik.url = "github:MossTeK/hanix-authentik/33d68e9f270d2a5959c898ac58842dc6b7bde602";
+    cloudflared.url = "github:MossTeK/hanix-cloudflared/ca8b7d10401e9bd814d1cfa5216a252138343300";
     cloudflared.inputs.nixpkgs.follows = "nixpkgs";
-    pxe.url = "github:SWFL-Electronics/hanix-pxe/60f5c03";
+    pxe.url = "github:MossTeK/hanix-pxe/a43ad8e7aa1b4e9e3ce2a864384fd8ac9019e2be";
     pxe.inputs.nixpkgs.follows = "nixpkgs";
   };
 
@@ -45,21 +45,19 @@
         && app.module != null
         && app.package != null
         && app.mainUnit != ""
-        && (if app.capabilities.web == true then
-          app ? title && builtins.isString app.title && app.title != ""
-          && app ? description && builtins.isString app.description && app.description != ""
-          && app ? sourceRevision && builtins.isString app.sourceRevision && app.sourceRevision != ""
-        else true)
+        && app ? title && builtins.isString app.title && app.title != ""
+        && app ? description && builtins.isString app.description && app.description != ""
+        && app ? sourceRevision && builtins.isString app.sourceRevision && app.sourceRevision != ""
+        && app ? icon && builtins.isString app.icon
+        && builtins.match "/assets/(apps|brand)/(light/)?[a-z0-9-]+\\.(svg|png)" app.icon != null
+        && app ? lightIcon && builtins.isString app.lightIcon
+        && builtins.match "/assets/(apps|brand)/(light/)?[a-z0-9-]+\\.(svg|png)" app.lightIcon != null
+        && app ? iconAsset && builtins.isAttrs app.iconAsset && app.iconAsset.type == "derivation"
+        && app ? lightIconAsset && builtins.isAttrs app.lightIconAsset && app.lightIconAsset.type == "derivation"
         && builtins.elem app.mainUnit app.units
         && (app.readiness != "http" || (
           builtins.isString app.readinessPath
           && builtins.substring 0 1 app.readinessPath == "/"
-        ))
-        && (name != "hanix-portal" || (
-          app.sourceRevision == (portal.rev or (portal.dirtyRev or "uncommitted"))
-          && app.title == "HaNix Portal"
-          && app.description != ""
-          && app.icon == "/favicon.svg"
         ))
         && app.systems != [ ];
       catalogValid = builtins.all (entry: validApp entry.name entry.value)
@@ -80,11 +78,9 @@
             capabilities = app.capabilities;
             web = settings.web;
             sso = settings.sso;
-          } // (if app ? sourceRevision then {
-            inherit (app) title description sourceRevision;
-          } // (if app ? icon then {
-            inherit (app) icon;
-          } else { }) else { }) // (if settings.readinessHost == "127.0.0.1" then { } else {
+          } // {
+            inherit (app) title description sourceRevision icon lightIcon;
+          } // (if settings.readinessHost == "127.0.0.1" then { } else {
             readinessHost = settings.readinessHost;
           });
         in spec // {
@@ -251,10 +247,17 @@
               test "${catalog.${name}.instanceId}" = ${name}
               test -e ${catalog.${name}.module}
               test -e ${catalog.${name}.package}
+              test -s ${catalog.${name}.iconAsset}/share/hanix/icon.svg
+              test -s ${catalog.${name}.lightIconAsset}/share/hanix/icon.svg
             '') (builtins.attrNames catalog)}
             touch $out
           '';
+          missingIconRejected = pkgs.runCommand "hanix-registry-rejects-missing-icon" { } ''
+            test "${if !(builtins.tryEval (validApp "hanix-portal" (builtins.removeAttrs catalog.hanix-portal [ "icon" ]))).value then "1" else "0"}" = 1
+            touch $out
+          '';
           application = pkgs.runCommand "hanix-registry-application-contract" { } ''
+            set -eu
             ${nixpkgs.lib.concatMapStringsSep "\n" (name: ''
               test -n "${toString ((nixpkgs.lib.nixosSystem {
                 inherit system;
@@ -329,7 +332,8 @@
             test "${portalSystem.config.systemd.services.hanix-portal.serviceConfig.TimeoutStopSec}" = 30s
             test "${portalManifest.version}" = ${portal.hanixApps.hanix-portal.version}
             test "${portalManifest.sourceRevision}" = "${portal.rev or (portal.dirtyRev or "uncommitted")}"
-            test "${portalManifest.icon}" = /favicon.svg
+            test "${portalManifest.icon}" = /assets/apps/hanix-portal.svg
+            test "${portalManifest.lightIcon}" = /assets/apps/light/hanix-portal.svg
             test "${toString portalManifest.port}" = 8080
             test "${portalManifest.readinessPath}" = /health
             test "${toString portalManifest.capabilities.vip}" = 1
