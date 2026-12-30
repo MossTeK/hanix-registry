@@ -79,8 +79,7 @@
             capabilities = app.capabilities;
             web = settings.web;
             portal = {
-              embeddable = builtins.elem app.instanceId portalEmbeddableApps
-                || settings.web.frameAncestors != [ ];
+              embeddable = builtins.elem app.instanceId portalEmbeddableApps;
             };
             sso = settings.sso;
           } // {
@@ -347,7 +346,7 @@
             test "${toString portalManifest.port}" = 8080
             test "${portalManifest.readinessPath}" = /health
             test "${toString portalManifest.capabilities.vip}" = 1
-            test "${if (builtins.fromJSON (builtins.unsafeDiscardStringContext forgejoSystem.config.environment.etc."hanix/apps/forgejo.json".text)).portal.embeddable then "1" else "0"}" = 1
+            test "${if (builtins.fromJSON (builtins.unsafeDiscardStringContext forgejoSystem.config.environment.etc."hanix/apps/forgejo.json".text)).portal.embeddable then "1" else "0"}" = 0
             test "${if (builtins.fromJSON (builtins.unsafeDiscardStringContext resumeSystem.config.environment.etc."hanix/apps/resume.json".text)).portal.embeddable then "1" else "0"}" = 1
             test "${if (builtins.fromJSON (builtins.unsafeDiscardStringContext vaultwardenSystem.config.environment.etc."hanix/apps/vaultwarden.json".text)).portal.embeddable then "1" else "0"}" = 0
             test "${if (builtins.fromJSON (builtins.unsafeDiscardStringContext outlineSystem.config.environment.etc."hanix/apps/outline.json".text)).portal.embeddable then "1" else "0"}" = 0
