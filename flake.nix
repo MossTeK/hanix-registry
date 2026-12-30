@@ -353,6 +353,10 @@
             test "${if (builtins.fromJSON (builtins.unsafeDiscardStringContext vaultwardenSystem.config.environment.etc."hanix/apps/vaultwarden.json".text)).portal.embeddable then "1" else "0"}" = 1
             test "${if (builtins.fromJSON (builtins.unsafeDiscardStringContext outlineSystem.config.environment.etc."hanix/apps/outline.json".text)).portal.embeddable then "1" else "0"}" = 1
             test "${if (builtins.fromJSON (builtins.unsafeDiscardStringContext authentikSystem.config.environment.etc."hanix/apps/authentik.json".text)).portal.embeddable then "1" else "0"}" = 1
+            test "${if portalManifest.portal.embeddable then "1" else "0"}" = 0
+            test "${if (builtins.fromJSON (builtins.unsafeDiscardStringContext postgresqlSystem.config.environment.etc."hanix/apps/postgresql.json".text)).portal.embeddable then "1" else "0"}" = 0
+            test "${if (builtins.fromJSON (builtins.unsafeDiscardStringContext cloudflaredSystem.config.environment.etc."hanix/apps/cloudflared.json".text)).portal.embeddable then "1" else "0"}" = 0
+            test "${if (builtins.fromJSON (builtins.unsafeDiscardStringContext pxeSystem.config.environment.etc."hanix/apps/pxe.json".text)).portal.embeddable then "1" else "0"}" = 0
             test "${toString (builtins.length resumeSystem.config.systemd.services.resume.wantedBy)}" = 0
             test "${toString (builtins.length cloudflaredSystem.config.systemd.services.cloudflared.wantedBy)}" = 0
             test "${toString (builtins.elem "tunnel-token:/run/secrets/cloudflare-tunnel-token" cloudflaredSystem.config.systemd.services.cloudflared.serviceConfig.LoadCredential)}" = 1
