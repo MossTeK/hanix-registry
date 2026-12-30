@@ -14,8 +14,8 @@ capabilities and module export. Incompatible versions and duplicate IDs must
 fail evaluation rather than being silently ignored.
 
 The generated app manifest also includes `portal.embeddable`. The registry sets
-it only for apps whose deployed response is verified to permit framing from the
-HaNix Portal origin. Portal still applies the user's app grant before exposing
+it only for apps whose deployed route is explicitly configured to permit
+framing from the HaNix Portal origin. Portal still applies the user's app grant before exposing
 an app; this field only selects the in-portal presentation for an authorized
 app. Apps that send restrictive `X-Frame-Options` or `frame-ancestors` policy
 remain non-embeddable until their owning app is deliberately configured to

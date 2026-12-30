@@ -5,7 +5,7 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-24.11";
     hanix.url = "github:MossTeK/hanix/3cc7b711e331d38ac1d10cdec3bfa68acf36a97a";
     hanix.inputs.nixpkgs.follows = "nixpkgs";
-    portal.url = "github:MossTeK/hanix-portal/7e22e9dd1b10d2467d45581e34462dbfdb5f7b37";
+    portal.url = "github:MossTeK/hanix-portal/77576d257852ed7716bf0982df730dcc4f582feb";
     resume.url = "github:MossTeK/hanix-resume/a635a2642967bf643fc81ca1df9ad6b05d42a24a";
     resume.inputs.nixpkgs.follows = "nixpkgs";
     outline.url = "github:MossTeK/hanix-outline/11c1e0cb6ad7974a2243d59a8d324ea6350bf1e8";
@@ -36,7 +36,9 @@
         pxe = pxe.hanixApps.pxe;
       };
       appIds = map (app: app.appId) (builtins.attrValues catalog);
-      portalEmbeddableApps = [ "resume" ];
+      # Forgejo's fleet route explicitly allows the HaNix Portal origin via
+      # web.frameAncestors; Resume has the same reviewed embedding contract.
+      portalEmbeddableApps = [ "forgejo" "resume" ];
       validApp = name: app:
         builtins.match "[a-z][a-z0-9-]*" name != null
         && app.schemaVersion == 1
@@ -346,7 +348,7 @@
             test "${toString portalManifest.port}" = 8080
             test "${portalManifest.readinessPath}" = /health
             test "${toString portalManifest.capabilities.vip}" = 1
-            test "${if (builtins.fromJSON (builtins.unsafeDiscardStringContext forgejoSystem.config.environment.etc."hanix/apps/forgejo.json".text)).portal.embeddable then "1" else "0"}" = 0
+            test "${if (builtins.fromJSON (builtins.unsafeDiscardStringContext forgejoSystem.config.environment.etc."hanix/apps/forgejo.json".text)).portal.embeddable then "1" else "0"}" = 1
             test "${if (builtins.fromJSON (builtins.unsafeDiscardStringContext resumeSystem.config.environment.etc."hanix/apps/resume.json".text)).portal.embeddable then "1" else "0"}" = 1
             test "${if (builtins.fromJSON (builtins.unsafeDiscardStringContext vaultwardenSystem.config.environment.etc."hanix/apps/vaultwarden.json".text)).portal.embeddable then "1" else "0"}" = 0
             test "${if (builtins.fromJSON (builtins.unsafeDiscardStringContext outlineSystem.config.environment.etc."hanix/apps/outline.json".text)).portal.embeddable then "1" else "0"}" = 0
