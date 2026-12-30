@@ -36,7 +36,9 @@
         pxe = pxe.hanixApps.pxe;
       };
       appIds = map (app: app.appId) (builtins.attrValues catalog);
-      portalEmbeddableApps = [ "resume" ];
+      # Forgejo's fleet route explicitly allows the HaNix Portal origin via
+      # web.frameAncestors; Resume has the same reviewed embedding contract.
+      portalEmbeddableApps = [ "forgejo" "resume" ];
       validApp = name: app:
         builtins.match "[a-z][a-z0-9-]*" name != null
         && app.schemaVersion == 1
@@ -346,7 +348,7 @@
             test "${toString portalManifest.port}" = 8080
             test "${portalManifest.readinessPath}" = /health
             test "${toString portalManifest.capabilities.vip}" = 1
-            test "${if (builtins.fromJSON (builtins.unsafeDiscardStringContext forgejoSystem.config.environment.etc."hanix/apps/forgejo.json".text)).portal.embeddable then "1" else "0"}" = 0
+            test "${if (builtins.fromJSON (builtins.unsafeDiscardStringContext forgejoSystem.config.environment.etc."hanix/apps/forgejo.json".text)).portal.embeddable then "1" else "0"}" = 1
             test "${if (builtins.fromJSON (builtins.unsafeDiscardStringContext resumeSystem.config.environment.etc."hanix/apps/resume.json".text)).portal.embeddable then "1" else "0"}" = 1
             test "${if (builtins.fromJSON (builtins.unsafeDiscardStringContext vaultwardenSystem.config.environment.etc."hanix/apps/vaultwarden.json".text)).portal.embeddable then "1" else "0"}" = 0
             test "${if (builtins.fromJSON (builtins.unsafeDiscardStringContext outlineSystem.config.environment.etc."hanix/apps/outline.json".text)).portal.embeddable then "1" else "0"}" = 0
