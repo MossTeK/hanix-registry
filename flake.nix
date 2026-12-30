@@ -36,9 +36,9 @@
         pxe = pxe.hanixApps.pxe;
       };
       appIds = map (app: app.appId) (builtins.attrValues catalog);
-      # Forgejo's fleet route explicitly allows the HaNix Portal origin via
-      # web.frameAncestors; Resume has the same reviewed embedding contract.
-      portalEmbeddableApps = [ "forgejo" "resume" ];
+      # These five fleet routes explicitly allow the HaNix Portal origin via
+      # web.frameAncestors. Each app's own policy remains enforced by Caddy.
+      portalEmbeddableApps = [ "authentik" "forgejo" "outline" "resume" "vaultwarden" ];
       validApp = name: app:
         builtins.match "[a-z][a-z0-9-]*" name != null
         && app.schemaVersion == 1
@@ -350,9 +350,9 @@
             test "${toString portalManifest.capabilities.vip}" = 1
             test "${if (builtins.fromJSON (builtins.unsafeDiscardStringContext forgejoSystem.config.environment.etc."hanix/apps/forgejo.json".text)).portal.embeddable then "1" else "0"}" = 1
             test "${if (builtins.fromJSON (builtins.unsafeDiscardStringContext resumeSystem.config.environment.etc."hanix/apps/resume.json".text)).portal.embeddable then "1" else "0"}" = 1
-            test "${if (builtins.fromJSON (builtins.unsafeDiscardStringContext vaultwardenSystem.config.environment.etc."hanix/apps/vaultwarden.json".text)).portal.embeddable then "1" else "0"}" = 0
-            test "${if (builtins.fromJSON (builtins.unsafeDiscardStringContext outlineSystem.config.environment.etc."hanix/apps/outline.json".text)).portal.embeddable then "1" else "0"}" = 0
-            test "${if (builtins.fromJSON (builtins.unsafeDiscardStringContext authentikSystem.config.environment.etc."hanix/apps/authentik.json".text)).portal.embeddable then "1" else "0"}" = 0
+            test "${if (builtins.fromJSON (builtins.unsafeDiscardStringContext vaultwardenSystem.config.environment.etc."hanix/apps/vaultwarden.json".text)).portal.embeddable then "1" else "0"}" = 1
+            test "${if (builtins.fromJSON (builtins.unsafeDiscardStringContext outlineSystem.config.environment.etc."hanix/apps/outline.json".text)).portal.embeddable then "1" else "0"}" = 1
+            test "${if (builtins.fromJSON (builtins.unsafeDiscardStringContext authentikSystem.config.environment.etc."hanix/apps/authentik.json".text)).portal.embeddable then "1" else "0"}" = 1
             test "${toString (builtins.length resumeSystem.config.systemd.services.resume.wantedBy)}" = 0
             test "${toString (builtins.length cloudflaredSystem.config.systemd.services.cloudflared.wantedBy)}" = 0
             test "${toString (builtins.elem "tunnel-token:/run/secrets/cloudflare-tunnel-token" cloudflaredSystem.config.systemd.services.cloudflared.serviceConfig.LoadCredential)}" = 1
