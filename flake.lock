@@ -186,17 +186,17 @@
         "nixpkgs": "nixpkgs_4"
       },
       "locked": {
-        "lastModified": 1798803685,
-        "narHash": "sha256-as6oFBUoCcRUm1uxoWZ71eQECIMosIelYp0fTBtTHAQ=",
+        "lastModified": 1798805249,
+        "narHash": "sha256-1vnsxPfsk+0M/W6tD/JL7/jT59cYumV4JLCUD9IXyFo=",
         "owner": "MossTeK",
         "repo": "hanix-portal",
-        "rev": "5fffb9f0eb6c1f5624a1575e44e558cd82f4c51b",
+        "rev": "a03314720637319030bdad3d7833eb6277e1d444",
         "type": "github"
       },
       "original": {
         "owner": "MossTeK",
         "repo": "hanix-portal",
-        "rev": "5fffb9f0eb6c1f5624a1575e44e558cd82f4c51b",
+        "rev": "a03314720637319030bdad3d7833eb6277e1d444",
         "type": "github"
       }
     },
