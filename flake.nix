@@ -5,7 +5,7 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-24.11";
     hanix.url = "github:MossTeK/hanix/3cc7b711e331d38ac1d10cdec3bfa68acf36a97a";
     hanix.inputs.nixpkgs.follows = "nixpkgs";
-    portal.url = "github:MossTeK/hanix-portal/16ba05aa10e055a5dec7aa21e6484cdccc4b87e8";
+    portal.url = "github:MossTeK/hanix-portal/6ab6012f917084b260d8bf1058523677e7bc9de6";
     resume.url = "github:MossTeK/hanix-resume/a635a2642967bf643fc81ca1df9ad6b05d42a24a";
     resume.inputs.nixpkgs.follows = "nixpkgs";
     outline.url = "github:MossTeK/hanix-outline/11c1e0cb6ad7974a2243d59a8d324ea6350bf1e8";
